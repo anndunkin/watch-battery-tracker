@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch Battery Tracker</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header><h1>Watch Battery Tracker</h1><button id="addBtn" class="primary">Add watch</button></header>
+<main>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Watch</th><th>Battery</th><th>Last changed</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+  <p id="empty" hidden>No watches yet. Choose Add watch to begin.</p>
+</main>
+
+<dialog id="formDlg"><form method="dialog" id="form" novalidate>
+  <h2 id="formTitle">Add watch</h2>
+  <div class="body">
+    <label>Watch name<input id="fName" maxlength="100" required></label>
+    <label>Battery type<input id="fBattery" maxlength="100" placeholder="e.g. CR2032"></label>
+    <label>Date battery last changed<input id="fDate" type="date"></label>
+    <label>Status<select id="fStatus">
+      <option value="working">Working</option><option value="broken">Broken</option><option value="gone">No longer have it</option></select></label>
+    <p id="err" role="alert"></p>
+  </div>
+  <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save</button></div>
+</form></dialog>
+
+<dialog id="confirmDlg"><div class="body"><h2>Delete watch?</h2><p id="confirmMsg"></p></div>
+  <div class="actions"><button id="noBtn">Cancel</button><button id="yesBtn" class="danger">Delete</button></div></dialog>
+<script src="renderer.js"></script></body></html>

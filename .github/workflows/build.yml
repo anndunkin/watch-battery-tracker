@@ -1,0 +1,49 @@
+name: build
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test
+      - run: npm audit --omit=dev
+      - run: npm run dist
+      - name: Installer lifecycle test (install, data, upgrade-over, repair, uninstall)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem dist\Watch-Battery-Tracker-Setup-*.exe).FullName
+          $dir = "$env:RUNNER_TEMP\wbt"
+          Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
+          $exe = "$dir\Watch Battery Tracker.exe"
+          if (!(Test-Path $exe)) { throw 'install failed' }
+          # user data survives reinstall/repair/uninstall
+          $data = "$env:APPDATA\Watch Battery Tracker"; New-Item -ItemType Directory -Force $data | Out-Null
+          '{"version":1,"watches":[]}' | Set-Content "$data\watches.json"
+          # upgrade-over-existing
+          Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
+          if (!(Test-Path "$data\watches.json")) { throw 'data lost on upgrade' }
+          # repair: remove exe, reinstall
+          Remove-Item $exe; Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
+          if (!(Test-Path $exe)) { throw 'repair failed' }
+          # app launches and stays up
+          $p = Start-Process $exe -PassThru; Start-Sleep 8
+          if ($p.HasExited) { throw 'app crashed on launch' }
+          Stop-Process -Id $p.Id -Force; Start-Sleep 2
+          # uninstall
+          Start-Process "$dir\Uninstall Watch Battery Tracker.exe" -ArgumentList "/S" -Wait; Start-Sleep 5
+          if (Test-Path $exe) { throw 'uninstall left exe' }
+          if (!(Test-Path "$data\watches.json")) { throw 'uninstall deleted user data' }
+          Write-Host 'Installer lifecycle OK'
+      - uses: actions/upload-artifact@v4
+        with: { name: installer, path: dist/Watch-Battery-Tracker-Setup-*.exe }
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: dist/Watch-Battery-Tracker-Setup-*.exe }
