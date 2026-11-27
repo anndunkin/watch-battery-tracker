@@ -5,6 +5,7 @@ A small Windows desktop app that records when you last changed each watch's batt
 ## Features
 - List of watches with battery type and the date the battery was last changed
 - Mark a watch as Working, Broken, or No longer have it
+- Custom watch icon on the installer, installed program and taskbar
 - Add, edit and delete (delete asks for confirmation)
 - Works offline; no network access, no accounts
 
@@ -24,6 +25,7 @@ npm run dist        # builds the NSIS installer in dist/ (run on Windows)
 Built with Electron; storage is a plain JSON file written atomically. No PHP and no native modules.
 
 ## Testing and security
+- Icon configuration check (multi-size .ico, executable icon embedding, taskbar AppUserModelId).
 - Unit tests: validation (names, lengths, real calendar dates, status values), persistence, corrupt and partial files, unknown IDs, prototype-pollution input.
 - Security tests: context isolation, sandbox, no Node integration, strict Content-Security-Policy with no inline script, navigation and new-window blocking, no `innerHTML`/`eval`, narrow preload API. All validation is repeated in the main process.
 - End-to-end test of the real app window: add, validation error, confirm-before-delete, markup shown as text, persistence.

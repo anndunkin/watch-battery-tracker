@@ -24,6 +24,13 @@ jobs:
           Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
           $exe = "$dir\Watch Battery Tracker.exe"
           if (!(Test-Path $exe)) { throw 'install failed' }
+          # installed exe must NOT carry the stock Electron icon
+          Add-Type -AssemblyName System.Drawing
+          function IconHash($p) { $i=[System.Drawing.Icon]::ExtractAssociatedIcon($p); $m=New-Object IO.MemoryStream; $i.ToBitmap().Save($m,[System.Drawing.Imaging.ImageFormat]::Png); (Get-FileHash -InputStream ([IO.MemoryStream]::new($m.ToArray()))).Hash }
+          $stock = IconHash (Resolve-Path node_modules\electron\dist\electron.exe).Path
+          $mine = IconHash $exe
+          Write-Host "stock=$stock installed=$mine"
+          if ($stock -eq $mine) { throw 'installed exe still has the default Electron icon' }
           # user data survives reinstall/repair/uninstall
           $data = "$env:APPDATA\Watch Battery Tracker"; New-Item -ItemType Directory -Force $data | Out-Null
           '{"version":1,"watches":[]}' | Set-Content "$data\watches.json"

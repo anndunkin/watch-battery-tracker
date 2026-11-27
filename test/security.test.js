@@ -21,3 +21,12 @@ test('preload exposes only four narrow functions', () => {
 test('no PHP or network code', () => {
   for (const f of fs.readdirSync(path.join(__dirname, '..', 'src'))) assert.ok(!/\.php$/.test(f) && !/require\('(http|https|net)'\)/.test(src(f)));
 });
+test('icon configuration: ico file, exe icon embedding enabled, AppUserModelId set', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const ico = fs.readFileSync(path.join(__dirname, '..', pkg.build.win.icon));
+  assert.equal(ico.readUInt16LE(0), 0); assert.equal(ico.readUInt16LE(2), 1); assert.ok(ico.readUInt16LE(4) >= 6, 'multi-size ico');
+  assert.ok(ico.length > 10000);
+  assert.equal(pkg.build.win.signAndEditExecutable, true);
+  const m = src('main.js'); assert.ok(m.includes('setAppUserModelId') && m.includes('icon: iconPath'));
+  assert.ok(pkg.build.extraResources.some(r => r.to === 'icon.ico'));
+});

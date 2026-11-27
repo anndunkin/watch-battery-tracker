@@ -1,7 +1,7 @@
 {
   "name": "watch-battery-tracker",
   "productName": "Watch Battery Tracker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Simple desktop app to track when watch batteries were last changed.",
   "main": "src/main.js",
   "author": "Ann Dunkin",
@@ -18,8 +18,30 @@
   "build": {
     "appId": "com.dunkinglobaladvisors.watchbatterytracker",
     "productName": "Watch Battery Tracker",
-    "files": ["src/**/*", "package.json"],
-    "win": { "target": "nsis", "artifactName": "Watch-Battery-Tracker-Setup-${version}.${ext}" },
-    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "deleteAppDataOnUninstall": false }
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Watch-Battery-Tracker-Setup-${version}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ]
   }
 }

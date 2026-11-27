@@ -4,9 +4,12 @@ const path = require('path');
 const { Store } = require('./store');
 
 let store;
+const APP_ID = 'com.dunkinglobaladvisors.watchbatterytracker';
+const iconPath = app.isPackaged ? path.join(process.resourcesPath, 'icon.ico') : path.join(__dirname, '..', 'build', 'icon.ico');
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 function createWindow() {
   const win = new BrowserWindow({
-    width: 860, height: 560, minWidth: 320, minHeight: 360,
+    icon: iconPath, width: 860, height: 560, minWidth: 320, minHeight: 360,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true
