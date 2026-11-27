@@ -23,7 +23,8 @@ jobs:
           $dir = "$env:RUNNER_TEMP\wbt"
           Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
           $exe = "$dir\Watch Battery Tracker.exe"
-          if (!(Test-Path $exe)) { throw 'install failed' }
+          for ($i=0; $i -lt 60 -and !(Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (!(Test-Path $exe)) { Get-ChildItem $dir -Recurse -ErrorAction SilentlyContinue | Select -First 30 | Out-Host; Get-ChildItem dist | Out-Host; throw 'install failed' }
           # installed exe must NOT carry the stock Electron icon
           Add-Type -AssemblyName System.Drawing
           function IconHash($p) { $i=[System.Drawing.Icon]::ExtractAssociatedIcon($p); $m=New-Object IO.MemoryStream; $i.ToBitmap().Save($m,[System.Drawing.Imaging.ImageFormat]::Png); (Get-FileHash -InputStream ([IO.MemoryStream]::new($m.ToArray()))).Hash }
