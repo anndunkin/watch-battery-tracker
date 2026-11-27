@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { LABEL, filterWatches, sortWatches, filterHistory, sortHistory } = window.View;
+const { POWER_LABEL, LABEL, filterWatches, sortWatches, filterHistory, sortHistory } = window.View;
 let watches = [], editingId = null;
 const sort = { key: 'name', dir: 'asc' };
 const hsort = { key: 'date', dir: 'desc' };
@@ -29,12 +29,12 @@ function render() {
   for (const w of shown) {
     const tr = document.createElement('tr');
     if (w.status !== 'working') tr.className = 'inactive';
-    cell(tr, w.name); cell(tr, w.battery || '—'); cell(tr, w.lastChanged || '—');
+    const wound = w.power !== 'battery';
+    cell(tr, w.name); cell(tr, wound ? POWER_LABEL[w.power] : (w.battery || '—')); cell(tr, wound ? 'N/A' : (w.lastChanged || '—'));
     const s = cell(tr, ''); const badge = document.createElement('span');
     badge.className = 'badge ' + w.status; badge.textContent = LABEL[w.status]; s.appendChild(badge);
-    cell(tr, String(w.history.length));
     const a = cell(tr, ''); a.className = 'act';
-    a.appendChild(btn('History', () => openHistory(w.id)));
+    if (!wound) a.appendChild(btn('History', () => openHistory(w.id)));
     a.appendChild(btn('Edit', () => openForm(w)));
     a.appendChild(btn('Delete', () => askDelete('Delete watch?', 'Delete "' + w.name + '" and its history? This cannot be undone.', () => window.api.remove(w.id))));
     body.appendChild(tr);
@@ -49,18 +49,21 @@ document.querySelectorAll('th[data-key]').forEach(th => th.addEventListener('cli
   render();
 }));
 
+function togglePower() { $('batteryFields').hidden = $('fPower').value !== 'battery'; }
+$('fPower').addEventListener('change', togglePower);
 function openForm(w) {
   editingId = w ? w.id : null;
   $('formTitle').textContent = w ? 'Edit watch' : 'Add watch';
   $('fName').value = w ? w.name : ''; $('fBattery').value = w ? w.battery : '';
   $('fDate').value = w ? w.lastChanged : ''; $('fStatus').value = w ? w.status : 'working';
+  $('fPower').value = w ? w.power : 'battery'; togglePower();
   $('err').textContent = ''; $('formDlg').showModal(); $('fName').focus();
 }
 $('addBtn').addEventListener('click', () => openForm(null));
 $('cancelBtn').addEventListener('click', () => $('formDlg').close());
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
-  const data = { name: $('fName').value, battery: $('fBattery').value, lastChanged: $('fDate').value, status: $('fStatus').value };
+  const data = { name: $('fName').value, battery: $('fBattery').value, lastChanged: $('fDate').value, status: $('fStatus').value, power: $('fPower').value };
   const r = editingId ? await window.api.update(editingId, data) : await window.api.add(data);
   if (!r.ok) { $('err').textContent = r.error; return; }
   $('formDlg').close(); refresh();

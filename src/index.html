@@ -10,12 +10,12 @@
   <input id="search" type="search" placeholder="Search watches, batteries, dates, history" aria-label="Search" maxlength="100">
   <label class="inline">Sort by <select id="sortKey">
     <option value="name">Watch</option><option value="battery">Battery</option><option value="lastChanged">Last changed</option>
-    <option value="status">Status</option><option value="changes">Number of changes</option></select></label>
+    <option value="status">Status</option></select></label>
   <button id="sortDir" aria-label="Toggle sort direction">A–Z</button>
 </div>
 <main>
   <div class="tablewrap"><table>
-    <thead><tr><th data-key="name">Watch</th><th data-key="battery">Battery</th><th data-key="lastChanged">Last changed</th><th data-key="status">Status</th><th data-key="changes">Changes</th><th></th></tr></thead>
+    <thead><tr><th data-key="name">Watch</th><th data-key="battery">Battery</th><th data-key="lastChanged">Last changed</th><th data-key="status">Status</th><th></th></tr></thead>
     <tbody id="rows"></tbody></table></div>
   <p id="empty" hidden></p>
 </main>
@@ -24,8 +24,12 @@
   <h2 id="formTitle">Add watch</h2>
   <div class="body">
     <label>Watch name<input id="fName" maxlength="100" required></label>
-    <label>Battery type<input id="fBattery" maxlength="100" placeholder="e.g. CR2032"></label>
-    <label>Date battery last changed<input id="fDate" type="date"></label>
+    <label>Power source<select id="fPower">
+      <option value="battery">Battery</option><option value="manual">Manual winding</option><option value="automatic">Self-winding (automatic)</option></select></label>
+    <div id="batteryFields">
+      <label>Battery type<input id="fBattery" maxlength="100" placeholder="e.g. CR2032"></label>
+      <label>Date battery last changed<input id="fDate" type="date"></label>
+    </div>
     <label>Status<select id="fStatus">
       <option value="working">Working</option><option value="broken">Broken</option><option value="gone">No longer have it</option><option value="replaced">Replaced</option></select></label>
     <p id="err" role="alert"></p>

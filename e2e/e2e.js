@@ -36,6 +36,12 @@ app.whenReady().then(async () => {
     await js(`document.getElementById('addBtn').click(); fName.value='Rep'; fStatus.value='replaced'; document.getElementById('form').requestSubmit();`); await sleep(500);
     if (!(await js(`[...document.querySelectorAll('#rows .badge.replaced')].some(b=>b.textContent==='Replaced')`))) return fail('replaced badge');
     await js(`document.querySelectorAll('#rows tr').forEach(r=>{ if (r.textContent.includes('Rep')) r.querySelectorAll('button')[2].click(); })`); await js(`yesBtn.click()`); await sleep(500);
+    await js(`document.getElementById('addBtn').click(); fName.value='Wound'; fPower.value='manual'; fPower.dispatchEvent(new Event('change')); document.getElementById('form').requestSubmit();`); await sleep(500);
+    if (!(await js(`batteryFields.hidden`))) return fail('battery fields not hidden');
+    const wr = await js(`[...document.querySelectorAll('#rows tr')].find(r=>r.textContent.includes('Wound')).innerText`);
+    if (!wr.includes('Manual winding') || !wr.includes('N/A')) return fail('wound row ' + wr);
+    if (await js(`[...document.querySelectorAll('#rows tr')].find(r=>r.textContent.includes('Wound')).querySelectorAll('button').length`) !== 2) return fail('history button on wound watch');
+    await js(`[...document.querySelectorAll('#rows tr')].find(r=>r.textContent.includes('Wound')).querySelectorAll('button')[1].click()`); await js(`yesBtn.click()`); await sleep(500);
     // history, search, sort
     await js(`document.getElementById('addBtn').click(); fName.value='Alpha'; fBattery.value='CR2032'; fDate.value='2025-05-05'; document.getElementById('form').requestSubmit();`); await sleep(500);
     await js(`document.getElementById('addBtn').click(); fName.value='Zulu'; fBattery.value='SR626'; fDate.value='2026-06-06'; document.getElementById('form').requestSubmit();`); await sleep(500);

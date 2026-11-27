@@ -3,8 +3,9 @@
 (function (root) {
   const LABEL = { working: 'Working', broken: 'Broken', gone: 'No longer have it', replaced: 'Replaced' };
 
+  const POWER_LABEL = { battery: 'Battery', manual: 'Manual winding', automatic: 'Self-winding' };
   function haystack(w) {
-    const parts = [w.name, w.battery, LABEL[w.status] || '', w.lastChanged];
+    const parts = [w.name, w.battery, POWER_LABEL[w.power] || '', LABEL[w.status] || '', w.lastChanged];
     for (const h of w.history || []) parts.push(h.date, h.battery);
     return parts.join('\n').toLowerCase();
   }
@@ -17,7 +18,7 @@
   // Empty dates always sort last, whichever direction.
   function sortWatches(list, key, dir) {
     const sign = dir === 'desc' ? -1 : 1;
-    const val = { name: w => w.name, battery: w => w.battery, status: w => LABEL[w.status], lastChanged: w => w.lastChanged, changes: w => (w.history || []).length };
+    const val = { name: w => w.name, battery: w => (w.power && w.power !== 'battery' ? POWER_LABEL[w.power] : w.battery), status: w => LABEL[w.status], lastChanged: w => w.lastChanged };
     const get = val[key] || val.name;
     return list.slice().sort((a, b) => {
       const x = get(a), y = get(b);
@@ -40,6 +41,6 @@
       return c !== 0 ? c * sign : cmpText(a.date, b.date) * -1;
     });
   }
-  const api = { LABEL, filterWatches, sortWatches, filterHistory, sortHistory };
+  const api = { POWER_LABEL, LABEL, filterWatches, sortWatches, filterHistory, sortHistory };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.View = api;
 })(typeof window !== 'undefined' ? window : globalThis);

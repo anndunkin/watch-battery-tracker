@@ -6,6 +6,7 @@ A small Windows desktop app that records when you last changed each watch's batt
 - List of watches with battery type and the date the battery was last changed
 - Mark a watch as Working, Broken, Replaced, or No longer have it
 - Custom watch icon on the installer, installed program and taskbar
+- Power source per watch: battery, manual winding or self-winding (no battery type or date needed)
 - History of battery changes for each watch (date and battery type), with search and sort
 - Search the watch list (name, battery, status, any past change date) and sort by any column
 - Add, edit and delete (delete asks for confirmation)
@@ -19,6 +20,8 @@ Download `Watch-Battery-Tracker-Setup-<version>.exe` from the [Releases page](..
 - Record a change in History with a date and battery type. Past changes can be backfilled; Last changed always shows the most recent date.
 - In Edit watch, entering a date that is not already in the history records it as a new change. Delete a mistaken entry from History.
 - Deleting a watch also deletes its history, after confirmation.
+
+- Manual and self-winding watches have no battery date or history entries; their earlier history is kept in case you switch them back.
 
 ## Your data
 Stored locally in `%APPDATA%\Watch Battery Tracker\watches.json`. Uninstalling keeps this file. Back it up by copying it. If the file is ever unreadable it is saved as `watches.json.corrupt-<timestamp>` and the app starts with an empty list.

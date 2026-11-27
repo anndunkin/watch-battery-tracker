@@ -24,7 +24,7 @@ test('validation rejects bad input', () => {
 });
 test('optional date/battery allowed; unknown fields dropped (no prototype pollution)', () => {
   const c = clean({ name: 'A', __proto__: { x: 1 }, extra: 'y', constructor: 'z' });
-  assert.deepStrictEqual(c, { name: 'A', battery: '', lastChanged: '', status: 'working' });
+  assert.deepStrictEqual(c, { name: 'A', power: 'battery', battery: '', lastChanged: '', status: 'working' });
   assert.equal({}.x, undefined);
 });
 test('markup stored as plain text, not interpreted', () => {

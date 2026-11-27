@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 - 2026-11-27
+- New Power source choice for each watch: Battery, Manual winding, or Self-winding (automatic). Wound watches show N/A for the date, have no battery type, and no History button. Switching back to Battery restores the earlier history.
+- Removed the Changes column and the sort-by-number-of-changes option.
+
 ## 1.2.0 - 2026-11-27
 - New status option: Replaced (alongside Working, Broken and No longer have it). Searchable and sortable like the others.
 

@@ -58,7 +58,7 @@ test('sorting: text case-insensitive, dates with blanks last, counts, direction'
   const n = (k, d) => V.sortWatches(L, k, d).map(w => w.name);
   assert.deepEqual(n('name', 'asc'), ['Casio', 'seiko', 'Timex']); assert.deepEqual(n('name', 'desc'), ['Timex', 'seiko', 'Casio']);
   assert.deepEqual(n('lastChanged', 'asc'), ['Timex', 'Casio', 'seiko']); assert.deepEqual(n('lastChanged', 'desc'), ['Casio', 'Timex', 'seiko']);
-  assert.deepEqual(n('changes', 'desc'), ['Casio', 'Timex', 'seiko']); assert.deepEqual(n('status', 'asc')[0], 'Casio');
+  assert.deepEqual(n('status', 'asc')[0], 'Casio');
   assert.deepEqual(n('bogus', 'asc'), ['Casio', 'seiko', 'Timex']);
 });
 test('history search and sort', () => {
@@ -67,4 +67,26 @@ test('history search and sort', () => {
   assert.deepEqual(V.sortHistory(h, 'date', 'asc').map(x => x.date), ['2024-01-01', '2026-03-01']);
   assert.deepEqual(V.sortHistory(h, 'battery', 'asc').map(x => x.battery), ['CR2016', 'CR2025']);
   assert.deepEqual(V.filterHistory(h, '2025').map(x => x.date), ['2024-01-01']);
+});
+
+test('manual and self-winding watches have no battery or date; history is kept if switched back', () => {
+  const s = new Store(tmp()); const w = s.add(base);
+  let r = s.update(w.id, { ...base, power: 'manual', battery: 'ignored', lastChanged: '2026-09-09' });
+  assert.equal(r.power, 'manual'); assert.equal(r.battery, ''); assert.equal(r.lastChanged, ''); assert.equal(r.history.length, 1);
+  assert.throws(() => s.addChange(w.id, { date: '2026-01-01' }), /no battery/);
+  r = s.update(w.id, { ...base, power: 'automatic', battery: '', lastChanged: '' }); assert.equal(r.power, 'automatic');
+  r = s.update(w.id, { ...base, lastChanged: '' }); assert.equal(r.power, 'battery'); assert.equal(r.lastChanged, '2025-01-10');
+  assert.throws(() => s.update(w.id, { ...base, power: 'solar' }));
+  assert.equal(s.add({ name: 'Auto', power: 'automatic', lastChanged: '2026-01-01', battery: 'x' }).history.length, 0);
+});
+test('older data without power loads as battery', () => {
+  const f = tmp(); fs.writeFileSync(f, JSON.stringify({ version: 2, watches: [{ id: 'a', ...base, history: [] }] }));
+  assert.equal(new Store(f).list()[0].power, 'battery');
+});
+test('power source is searchable and sortable', () => {
+  const l = [{ name: 'A', power: 'battery', battery: 'CR2032', status: 'working', lastChanged: '', history: [] },
+             { name: 'B', power: 'manual', battery: '', status: 'working', lastChanged: '', history: [] },
+             { name: 'C', power: 'automatic', battery: '', status: 'working', lastChanged: '', history: [] }];
+  assert.deepEqual(V.filterWatches(l, 'self').map(w => w.name), ['C']); assert.deepEqual(V.filterWatches(l, 'manual').map(w => w.name), ['B']);
+  assert.deepEqual(V.sortWatches(l, 'battery', 'asc').map(w => w.name), ['A', 'B', 'C']);
 });
