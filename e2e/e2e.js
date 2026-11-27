@@ -33,6 +33,9 @@ app.whenReady().then(async () => {
     if (saved.watches.length !== 1 || saved.watches[0].status !== 'broken') return fail('not persisted');
     await js(`document.querySelectorAll('#rows button')[2].click()`); await js(`yesBtn.click()`); await sleep(500);
     if (await js(`document.querySelectorAll('#rows tr').length`) !== 0) return fail('delete failed');
+    await js(`document.getElementById('addBtn').click(); fName.value='Rep'; fStatus.value='replaced'; document.getElementById('form').requestSubmit();`); await sleep(500);
+    if (!(await js(`[...document.querySelectorAll('#rows .badge.replaced')].some(b=>b.textContent==='Replaced')`))) return fail('replaced badge');
+    await js(`document.querySelectorAll('#rows tr').forEach(r=>{ if (r.textContent.includes('Rep')) r.querySelectorAll('button')[2].click(); })`); await js(`yesBtn.click()`); await sleep(500);
     // history, search, sort
     await js(`document.getElementById('addBtn').click(); fName.value='Alpha'; fBattery.value='CR2032'; fDate.value='2025-05-05'; document.getElementById('form').requestSubmit();`); await sleep(500);
     await js(`document.getElementById('addBtn').click(); fName.value='Zulu'; fBattery.value='SR626'; fDate.value='2026-06-06'; document.getElementById('form').requestSubmit();`); await sleep(500);

@@ -51,7 +51,7 @@ const L = [
 test('search matches name, battery, status, current and past history, all terms', () => {
   const n = q => V.filterWatches(L, q).map(w => w.name);
   assert.deepEqual(n('casio'), ['Casio']); assert.deepEqual(n('cr2025'), ['Casio']); assert.deepEqual(n('2025-06'), ['Timex']);
-  assert.deepEqual(n('broken'), ['Casio']); assert.deepEqual(n('working cr'), ['Timex']); assert.deepEqual(n('  '), ['Casio', 'seiko', 'Timex']);
+  assert.deepEqual(n('broken'), ['Casio']); assert.deepEqual(V.filterWatches([{ name: 'X', battery: '', status: 'replaced', lastChanged: '', history: [] }], 'replaced').length, 1); assert.deepEqual(n('working cr'), ['Timex']); assert.deepEqual(n('  '), ['Casio', 'seiko', 'Timex']);
   assert.deepEqual(n('zzz'), []); assert.deepEqual(n('.*'), []);
 });
 test('sorting: text case-insensitive, dates with blanks last, counts, direction', () => {

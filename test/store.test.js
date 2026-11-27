@@ -12,9 +12,13 @@ test('add/list/update/remove and persistence', () => {
   s2.update(w.id, { ...ok, status: 'gone' }); assert.equal(new Store(f).list()[0].status, 'gone');
   s2.remove(w.id); assert.equal(new Store(f).list().length, 0);
 });
+test('replaced status is accepted and persisted', () => {
+  const f = tmp(); const s = new Store(f); const w = s.add({ ...ok, status: 'replaced' });
+  assert.equal(new Store(f).list()[0].status, 'replaced'); assert.equal(s.update(w.id, { ...ok, status: 'replaced' }).status, 'replaced');
+});
 test('validation rejects bad input', () => {
   for (const bad of [null, 'x', {}, { ...ok, name: '  ' }, { ...ok, name: 'a'.repeat(101) }, { ...ok, battery: 'b'.repeat(101) },
-    { ...ok, lastChanged: '2026-02-30' }, { ...ok, lastChanged: '01/02/2026' }, { ...ok, lastChanged: 5 }, { ...ok, status: 'lost' }, { ...ok, status: {} }])
+    { ...ok, lastChanged: '2026-02-30' }, { ...ok, lastChanged: '01/02/2026' }, { ...ok, lastChanged: 5 }, { ...ok, status: 'lost' }, { ...ok, status: 'Replaced' }, { ...ok, status: {} }])
     assert.throws(() => clean(bad));
   assert.ok(validDate('2024-02-29')); assert.ok(!validDate('2025-02-29'));
 });

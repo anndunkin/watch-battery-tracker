@@ -1,7 +1,7 @@
 'use strict';
 // Pure search/sort helpers, shared by the window and the tests.
 (function (root) {
-  const LABEL = { working: 'Working', broken: 'Broken', gone: 'No longer have it' };
+  const LABEL = { working: 'Working', broken: 'Broken', gone: 'No longer have it', replaced: 'Replaced' };
 
   function haystack(w) {
     const parts = [w.name, w.battery, LABEL[w.status] || '', w.lastChanged];

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 - 2026-11-27
+- New status option: Replaced (alongside Working, Broken and No longer have it). Searchable and sortable like the others.
+
 ## 1.1.0 - 2026-11-27
 - Battery change history for each watch (History button): see every recorded change with date and battery type, add past changes, delete entries (with confirmation).
 - Search across watches (name, battery, status, current and past change dates and batteries); search and sort within each history.

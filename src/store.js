@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const STATUSES = ['working', 'broken', 'gone'];
+const STATUSES = ['working', 'broken', 'gone', 'replaced'];
 const MAX_TEXT = 100;
 const MAX_HISTORY = 1000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

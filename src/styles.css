@@ -9,7 +9,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e4e6ec;white-spa
 th{background:#eef0f4;font-size:13px}
 tr.inactive td{color:#7a8190}
 .badge{padding:2px 8px;border-radius:10px;font-size:12px;background:#dff3e4;color:#1b5e30}
-.badge.broken{background:#fde3e1;color:#9b1c14}.badge.gone{background:#e8e8ec;color:#555}
+.badge.broken{background:#fde3e1;color:#9b1c14}.badge.gone{background:#e8e8ec;color:#555}.badge.replaced{background:#e3ecfd;color:#1a3f9c}
 button{font:inherit;padding:6px 12px;border:1px solid #b9bfcc;border-radius:6px;background:#fff;cursor:pointer}
 button.primary{background:#2a5bd7;color:#fff;border-color:#2a5bd7}
 button.danger{background:#c62828;color:#fff;border-color:#c62828}

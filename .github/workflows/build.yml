@@ -22,11 +22,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $setup = (Get-ChildItem dist\Watch-Battery-Tracker-Setup-*.exe).FullName
           $dir = "$env:RUNNER_TEMP\wbt"
-          # real upgrade path: install previous release (1.0.1) with v1 data, then install this build over it
+          # real upgrade path: install previous release (1.1.0) with v1 data, then install this build over it
           $data = "$env:APPDATA\Watch Battery Tracker"; New-Item -ItemType Directory -Force $data | Out-Null
           '{"version":1,"watches":[{"id":"a","name":"Old","battery":"CR2032","lastChanged":"2025-01-10","status":"working"}]}' | Set-Content "$data\watches.json"
-          gh release download v1.0.1 -R ${{ github.repository }} -p "Watch-Battery-Tracker-Setup-1.0.1.exe" -D $env:RUNNER_TEMP
-          Start-Process "$env:RUNNER_TEMP\Watch-Battery-Tracker-Setup-1.0.1.exe" -ArgumentList "/S","/D=$dir" -Wait
+          gh release download v1.1.0 -R ${{ github.repository }} -p "Watch-Battery-Tracker-Setup-1.1.0.exe" -D $env:RUNNER_TEMP
+          Start-Process "$env:RUNNER_TEMP\Watch-Battery-Tracker-Setup-1.1.0.exe" -ArgumentList "/S","/D=$dir" -Wait
           if (!(Test-Path "$dir\Watch Battery Tracker.exe")) { throw 'previous release install failed' }
           Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
           $exe = "$dir\Watch Battery Tracker.exe"
@@ -40,7 +40,7 @@ jobs:
           Write-Host "stock=$stock installed=$mine"
           if ($stock -eq $mine) { throw 'installed exe still has the default Electron icon' }
           # user data survives reinstall/repair/uninstall
-          if (!(Select-String -Path "$data\watches.json" -Pattern 'Old' -Quiet)) { throw 'data lost on upgrade from 1.0.1' }
+          if (!(Select-String -Path "$data\watches.json" -Pattern 'Old' -Quiet)) { throw 'data lost on upgrade from 1.1.0' }
           # upgrade-over-existing
           Start-Process $setup -ArgumentList "/S","/D=$dir" -Wait
           if (!(Test-Path "$data\watches.json")) { throw 'data lost on upgrade' }
