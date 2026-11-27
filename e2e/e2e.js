@@ -1,4 +1,4 @@
-// Run: xvfb-run -a npx electron --no-sandbox test/e2e.js
+// Run: xvfb-run -a npx electron --no-sandbox e2e/e2e.js
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'), os = require('os'), path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wbt-e2e-'));

@@ -18,7 +18,7 @@ Stored locally in `%APPDATA%\Watch Battery Tracker\watches.json`. Uninstalling k
 ```
 npm install
 npm test            # unit and security tests
-xvfb-run -a npx electron --no-sandbox test/e2e.js   # UI end-to-end (Linux; on Windows run: npx electron test/e2e.js)
+xvfb-run -a npx electron --no-sandbox e2e/e2e.js   # UI end-to-end (Linux; on Windows run: npx electron test/e2e.js)
 npm run dist        # builds the NSIS installer in dist/ (run on Windows)
 ```
 Built with Electron; storage is a plain JSON file written atomically. No PHP and no native modules.

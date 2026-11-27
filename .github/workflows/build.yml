@@ -13,6 +13,7 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm audit --omit=dev
+      - run: npx electron e2e/e2e.js
       - run: npm run dist
       - name: Installer lifecycle test (install, data, upgrade-over, repair, uninstall)
         shell: pwsh
