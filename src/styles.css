@@ -23,3 +23,13 @@ label{display:block;margin-bottom:10px;font-size:13px}
 input,select{display:block;width:100%;margin-top:4px;padding:6px;font:inherit}
 #err{color:#c62828;min-height:1em;margin:0}
 #empty{color:#666}
+
+.toolbar{display:flex;gap:8px;align-items:center;padding:8px 16px;flex-wrap:wrap;background:#fff;border-bottom:1px solid #d9dce3}
+.toolbar.tight{padding:0 0 10px;border:0;background:none}
+.toolbar input[type=search]{flex:1;min-width:160px;margin:0}
+.toolbar select{margin:0;width:auto}
+label.inline{display:flex;align-items:center;gap:6px;margin:0}
+th[data-key]{cursor:pointer;user-select:none}
+th.sorted::after{content:" \25B2"}th.sorted.desc::after{content:" \25BC"}
+table.hist{width:100%}
+fieldset{border:1px solid #d9dce3;border-radius:6px;margin:12px 0 0}

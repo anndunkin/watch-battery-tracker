@@ -31,6 +31,9 @@ app.whenReady().then(() => {
   ipcMain.handle('list', wrap(() => store.list()));
   ipcMain.handle('add', wrap(w => store.add(w)));
   ipcMain.handle('update', wrap((id, w) => { if (typeof id !== 'string') throw new Error('Bad id.'); return store.update(id, w); }));
+  const idOk = v => { if (typeof v !== 'string' || v.length > 100) throw new Error('Bad id.'); };
+  ipcMain.handle('addChange', wrap((id, e) => { idOk(id); return store.addChange(id, e); }));
+  ipcMain.handle('removeChange', wrap((id, eid) => { idOk(id); idOk(eid); return store.removeChange(id, eid); }));
   ipcMain.handle('remove', wrap(id => { if (typeof id !== 'string') throw new Error('Bad id.'); store.remove(id); }));
   createWindow();
 });

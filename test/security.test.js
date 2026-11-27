@@ -12,11 +12,11 @@ test('strict CSP, no inline script, no remote resources', () => {
   assert.ok(!/<script(?![^>]*src=)/.test(h)); assert.ok(!/\son\w+=/i.test(h)); assert.ok(!/https?:\/\//.test(h.replace(/<!doctype.*/i,'')));
 });
 test('renderer never uses innerHTML/eval', () => {
-  const r = src('renderer.js'); assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function/.test(r));
+  const r = src('renderer.js') + src('view.js'); assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function/.test(r));
 });
-test('preload exposes only four narrow functions', () => {
+test('preload exposes only six narrow functions', () => {
   const p = src('preload.js'); assert.ok(!/require\('(fs|child_process)'\)/.test(p));
-  assert.equal((p.match(/ipcRenderer\.invoke/g) || []).length, 4);
+  assert.equal((p.match(/ipcRenderer\.invoke/g) || []).length, 6);
 });
 test('no PHP or network code', () => {
   for (const f of fs.readdirSync(path.join(__dirname, '..', 'src'))) assert.ok(!/\.php$/.test(f) && !/require\('(http|https|net)'\)/.test(src(f)));

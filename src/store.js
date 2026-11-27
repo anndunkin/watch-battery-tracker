@@ -5,6 +5,7 @@ const crypto = require('crypto');
 
 const STATUSES = ['working', 'broken', 'gone'];
 const MAX_TEXT = 100;
+const MAX_HISTORY = 1000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(s) {
@@ -27,6 +28,18 @@ function clean(input) {
   return { name, battery, lastChanged, status };
 }
 
+function cleanEntry(input) {
+  if (!input || typeof input !== 'object') throw new Error('Invalid battery change.');
+  if (!validDate(input.date)) throw new Error('Date must be a valid YYYY-MM-DD date.');
+  const battery = typeof input.battery === 'string' ? input.battery.trim() : '';
+  if (battery.length > MAX_TEXT) throw new Error('Battery type is too long.');
+  return { date: input.date, battery };
+}
+
+function latest(history) {
+  return history.reduce((m, h) => (h.date > m ? h.date : m), '');
+}
+
 class Store {
   constructor(file) { this.file = file; this.watches = []; this.load(); }
 
@@ -36,7 +49,18 @@ class Store {
       const list = Array.isArray(data.watches) ? data.watches : [];
       this.watches = [];
       for (const w of list) {
-        try { this.watches.push({ id: String(w.id || crypto.randomUUID()), ...clean(w) }); } catch (_) { /* skip bad rows */ }
+        try {
+          const base = clean(w);
+          const history = [];
+          if (Array.isArray(w.history)) {
+            for (const h of w.history.slice(0, MAX_HISTORY)) {
+              try { history.push({ id: String(h && h.id || crypto.randomUUID()), ...cleanEntry(h) }); } catch (_) { /* skip bad entry */ }
+            }
+          } else if (base.lastChanged) {
+            history.push({ id: crypto.randomUUID(), date: base.lastChanged, battery: base.battery }); // migrate v1 data
+          }
+          this.watches.push({ id: String(w.id || crypto.randomUUID()), ...base, history, lastChanged: latest(history) || base.lastChanged });
+        } catch (_) { /* skip bad rows */ }
       }
     } catch (e) {
       if (e.code !== 'ENOENT') {
@@ -49,22 +73,56 @@ class Store {
   save() {
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ version: 1, watches: this.watches }, null, 2));
+    fs.writeFileSync(tmp, JSON.stringify({ version: 2, watches: this.watches }, null, 2));
     fs.renameSync(tmp, this.file);
   }
 
-  list() { return this.watches.map(w => ({ ...w })); }
+  list() { return this.watches.map(w => ({ ...w, history: w.history.map(h => ({ ...h })) })); }
+
+  find(id) {
+    const w = this.watches.find(x => x.id === id);
+    if (!w) throw new Error('Watch not found.');
+    return w;
+  }
 
   add(input) {
-    const w = { id: crypto.randomUUID(), ...clean(input) };
-    this.watches.push(w); this.save(); return { ...w };
+    const base = clean(input);
+    const history = base.lastChanged ? [{ id: crypto.randomUUID(), date: base.lastChanged, battery: base.battery }] : [];
+    const w = { id: crypto.randomUUID(), ...base, history };
+    this.watches.push(w); this.save(); return this.list().pop();
   }
 
   update(id, input) {
-    const i = this.watches.findIndex(w => w.id === id);
-    if (i < 0) throw new Error('Watch not found.');
-    this.watches[i] = { id, ...clean(input) };
-    this.save(); return { ...this.watches[i] };
+    const w = this.find(id);
+    const base = clean(input);
+    // A date not yet in the history is recorded as a new battery change.
+    if (base.lastChanged && !w.history.some(h => h.date === base.lastChanged)) {
+      if (w.history.length >= MAX_HISTORY) throw new Error('History is full.');
+      w.history.push({ id: crypto.randomUUID(), date: base.lastChanged, battery: base.battery });
+    }
+    w.name = base.name; w.battery = base.battery; w.status = base.status;
+    w.lastChanged = latest(w.history);
+    this.save(); return this.list().find(x => x.id === id);
+  }
+
+  addChange(id, input) {
+    const w = this.find(id);
+    const e = cleanEntry(input);
+    if (w.history.length >= MAX_HISTORY) throw new Error('History is full.');
+    if (w.history.some(h => h.date === e.date && h.battery === e.battery)) throw new Error('That battery change is already recorded.');
+    w.history.push({ id: crypto.randomUUID(), ...e });
+    w.lastChanged = latest(w.history);
+    if (e.battery && e.date === w.lastChanged) w.battery = e.battery;
+    this.save(); return this.list().find(x => x.id === id);
+  }
+
+  removeChange(id, entryId) {
+    const w = this.find(id);
+    const i = w.history.findIndex(h => h.id === entryId);
+    if (i < 0) throw new Error('History entry not found.');
+    w.history.splice(i, 1);
+    w.lastChanged = latest(w.history);
+    this.save(); return this.list().find(x => x.id === id);
   }
 
   remove(id) {
@@ -73,4 +131,4 @@ class Store {
     this.watches.splice(i, 1); this.save();
   }
 }
-module.exports = { Store, clean, validDate, STATUSES };
+module.exports = { Store, clean, cleanEntry, validDate, STATUSES };

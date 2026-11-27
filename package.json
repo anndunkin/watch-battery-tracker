@@ -1,7 +1,7 @@
 {
   "name": "watch-battery-tracker",
   "productName": "Watch Battery Tracker",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Simple desktop app to track when watch batteries were last changed.",
   "main": "src/main.js",
   "author": "Ann Dunkin",

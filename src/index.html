@@ -6,11 +6,18 @@
 <link rel="stylesheet" href="styles.css"></head>
 <body>
 <header><h1>Watch Battery Tracker</h1><button id="addBtn" class="primary">Add watch</button></header>
+<div class="toolbar">
+  <input id="search" type="search" placeholder="Search watches, batteries, dates, history" aria-label="Search" maxlength="100">
+  <label class="inline">Sort by <select id="sortKey">
+    <option value="name">Watch</option><option value="battery">Battery</option><option value="lastChanged">Last changed</option>
+    <option value="status">Status</option><option value="changes">Number of changes</option></select></label>
+  <button id="sortDir" aria-label="Toggle sort direction">A–Z</button>
+</div>
 <main>
   <div class="tablewrap"><table>
-    <thead><tr><th>Watch</th><th>Battery</th><th>Last changed</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th data-key="name">Watch</th><th data-key="battery">Battery</th><th data-key="lastChanged">Last changed</th><th data-key="status">Status</th><th data-key="changes">Changes</th><th></th></tr></thead>
     <tbody id="rows"></tbody></table></div>
-  <p id="empty" hidden>No watches yet. Choose Add watch to begin.</p>
+  <p id="empty" hidden></p>
 </main>
 
 <dialog id="formDlg"><form method="dialog" id="form" novalidate>
@@ -26,6 +33,24 @@
   <div class="actions"><button type="button" id="cancelBtn">Cancel</button><button type="submit" class="primary">Save</button></div>
 </form></dialog>
 
-<dialog id="confirmDlg"><div class="body"><h2>Delete watch?</h2><p id="confirmMsg"></p></div>
+<dialog id="histDlg"><div class="body">
+  <h2 id="histTitle">History</h2>
+  <div class="toolbar tight">
+    <input id="hSearch" type="search" placeholder="Search history" aria-label="Search history" maxlength="100">
+    <select id="hSortKey" aria-label="Sort history by"><option value="date">Date</option><option value="battery">Battery</option></select>
+    <button id="hSortDir" aria-label="Toggle sort direction">Newest first</button>
+  </div>
+  <table class="hist"><thead><tr><th>Date changed</th><th>Battery</th><th></th></tr></thead><tbody id="hRows"></tbody></table>
+  <p id="hEmpty" hidden></p>
+  <fieldset><legend>Record a battery change</legend>
+    <label>Date<input id="hDate" type="date"></label>
+    <label>Battery type<input id="hBattery" maxlength="100" placeholder="e.g. CR2032"></label>
+    <button id="hAdd" class="primary">Add to history</button>
+    <p id="hErr" role="alert"></p>
+  </fieldset>
+</div><div class="actions"><button id="hClose">Close</button></div></dialog>
+
+<dialog id="confirmDlg"><div class="body"><h2 id="confirmTitle">Delete?</h2><p id="confirmMsg"></p></div>
   <div class="actions"><button id="noBtn">Cancel</button><button id="yesBtn" class="danger">Delete</button></div></dialog>
+<script src="view.js"></script>
 <script src="renderer.js"></script></body></html>

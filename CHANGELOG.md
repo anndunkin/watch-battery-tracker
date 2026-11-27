@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-11-27
+- Battery change history for each watch (History button): see every recorded change with date and battery type, add past changes, delete entries (with confirmation).
+- Search across watches (name, battery, status, current and past change dates and batteries); search and sort within each history.
+- Sort the watch list by watch, battery, last changed, status or number of changes, ascending or descending (also by clicking column headers).
+- Last changed is now the most recent history date. Existing data is migrated automatically; each existing date becomes the first history entry.
+
 ## 1.0.1 - 2026-11-27
 - Fix: custom icon now embedded in the installed executable and shown on the taskbar and window (previously the default Electron icon).
 

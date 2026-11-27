@@ -24,15 +24,43 @@ app.whenReady().then(async () => {
     if (!(await js(`err.textContent`))) return fail('no validation error');
     await js(`document.getElementById('cancelBtn').click()`);
     // delete requires confirmation
-    await js(`document.querySelectorAll('#rows button')[1].click()`);
+    await js(`document.querySelectorAll('#rows button')[2].click()`);
     if (!(await js(`confirmDlg.open`))) return fail('no confirm dialog');
     await js(`noBtn.click()`); await sleep(300);
     if (await js(`document.querySelectorAll('#rows tr').length`) !== 1) return fail('deleted without confirm');
     // persisted to disk
     const saved = JSON.parse(fs.readFileSync(path.join(dir, 'watches.json'), 'utf8'));
     if (saved.watches.length !== 1 || saved.watches[0].status !== 'broken') return fail('not persisted');
-    await js(`document.querySelectorAll('#rows button')[1].click()`); await js(`yesBtn.click()`); await sleep(500);
+    await js(`document.querySelectorAll('#rows button')[2].click()`); await js(`yesBtn.click()`); await sleep(500);
     if (await js(`document.querySelectorAll('#rows tr').length`) !== 0) return fail('delete failed');
+    // history, search, sort
+    await js(`document.getElementById('addBtn').click(); fName.value='Alpha'; fBattery.value='CR2032'; fDate.value='2025-05-05'; document.getElementById('form').requestSubmit();`); await sleep(500);
+    await js(`document.getElementById('addBtn').click(); fName.value='Zulu'; fBattery.value='SR626'; fDate.value='2026-06-06'; document.getElementById('form').requestSubmit();`); await sleep(500);
+    const names = () => js(`[...document.querySelectorAll('#rows tr td:first-child')].map(e=>e.textContent).join(',')`);
+    if (await names() !== 'Alpha,Zulu') return fail('default sort ' + await names());
+    await js(`sortDir.click()`); if (await names() !== 'Zulu,Alpha') return fail('desc sort');
+    await js(`sortKey.value='lastChanged'; sortKey.dispatchEvent(new Event('change')); sortDir.click()`);
+    if (await names() !== 'Alpha,Zulu') return fail('date sort ' + await names());
+    await js(`search.value='sr626'; search.dispatchEvent(new Event('input'))`);
+    if (await names() !== 'Zulu') return fail('search');
+    await js(`search.value='nomatch'; search.dispatchEvent(new Event('input'))`);
+    if (!(await js(`!empty.hidden`))) return fail('empty message');
+    await js(`search.value=''; search.dispatchEvent(new Event('input'))`);
+    await js(`document.querySelector('#rows tr td.act button').click()`); await sleep(400);   // Alpha history
+    if (!(await js(`histDlg.open && histTitle.textContent.includes('Alpha')`))) return fail('history dialog');
+    await js(`hDate.value='2026-01-01'; hBattery.value='CR2025'; hAdd.click()`); await sleep(500);
+    if (await js(`document.querySelectorAll('#hRows tr').length`) !== 2) return fail('history add');
+    if (!(await js(`document.querySelector('#hRows tr td').textContent==='2026-01-01'`))) return fail('history newest first');
+    await js(`hSearch.value='2025-05'; hSearch.dispatchEvent(new Event('input'))`);
+    if (await js(`document.querySelectorAll('#hRows tr').length`) !== 1) return fail('history search');
+    await js(`hSearch.value=''; hSearch.dispatchEvent(new Event('input')); document.querySelector('#hRows tr button').click()`);
+    if (!(await js(`confirmDlg.open`))) return fail('history delete needs confirm');
+    await js(`yesBtn.click()`); await sleep(500);
+    if (await js(`document.querySelectorAll('#hRows tr').length`) !== 1) return fail('history delete');
+    await js(`hClose.click()`);
+    // search finds a past (non-current) history entry
+    await js(`search.value='2025-05'; search.dispatchEvent(new Event('input'))`);
+    if (await names() !== 'Alpha') return fail('search history dates');
     console.log('E2E PASS'); app.exit(0);
   } catch (e) { fail(e.stack); }
 });
