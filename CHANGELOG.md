@@ -4,6 +4,7 @@
 - Updated Electron to the supported 43.8.13 line and Electron Builder to 26.18.0 to address runtime and packaging advisories.
 - Applied a scoped `minimatch` override and refreshed the lockfile's vulnerable build dependencies.
 - Changed Windows CI to Node.js 22 and reproducible `npm ci` installs; pinned GitHub Actions to verified release commit SHAs.
+- Fixed Node.js 22 Windows test discovery to use the cross-platform default `node --test` file discovery.
 - Full `npm audit` is clean; Windows CI retains its install, upgrade-over, repair, uninstall, and data-preservation lifecycle test.
 
 ## 1.3.0 - 2026-11-27
