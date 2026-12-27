@@ -2,7 +2,8 @@ name: build
 on:
   push: { branches: [main], tags: ['v*'] }
   pull_request:
-permissions: { contents: write }
+  workflow_dispatch:
+permissions: { contents: write, actions: write } # actions: needed to delete old test installers
 jobs:
   windows:
     runs-on: windows-latest
@@ -56,9 +57,25 @@ jobs:
           if (Test-Path $exe) { throw 'uninstall left exe' }
           if (!(Test-Path "$data\watches.json")) { throw 'uninstall deleted user data' }
           Write-Host 'Installer lifecycle OK'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: installer, path: dist/Watch-Battery-Tracker-Setup-*.exe }
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with: { files: dist/Watch-Battery-Tracker-Setup-*.exe }
+      # Runs before a new test installer is uploaded, and after a release is published.
+      # Only workflow artifacts are deleted; installers on GitHub Releases are not touched.
+      - name: Delete test installers that are no longer needed
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          IDS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=installer&per_page=100" --jq '.artifacts[] | select(.expired | not) | .id')
+          for ID in $IDS; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID"
+            echo "Deleted test installer artifact $ID"
+          done
+      - name: Upload test installer
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: installer, path: dist/Watch-Battery-Tracker-Setup-*.exe, if-no-files-found: error, retention-days: 1 }
