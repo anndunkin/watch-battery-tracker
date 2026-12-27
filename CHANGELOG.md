@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2026-12-27
+- Updated Electron from 43.x to 45.8.2. Support for Electron 43 is scheduled to end on January 4, 2027.
+- Patched Electron Builder's packaging dependencies: `minimatch` 11.0.13, `tar` 8.1.8, `cross-spawn` 7.1.2 and `semver` 7.8.6.
+- Updated the pinned setup-node and release-publishing GitHub Actions.
+
 ## 1.3.1 - 2026-11-29
 - Updated Electron to the supported 43.8.13 line and Electron Builder to 26.18.0 to address runtime and packaging advisories.
 - Applied a scoped `minimatch` override and refreshed the lockfile's vulnerable build dependencies.
